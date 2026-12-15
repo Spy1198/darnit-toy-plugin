@@ -13,3 +13,7 @@ See [FRICTION_LOG.md](FRICTION_LOG.md) for what I hit.
 
 Each control ends with a `manual` step, so a check that cannot conclude shows
 the reviewer what to look at instead of passing.
+
+## AI disclosure
+
+This plugin and `FRICTION_LOG.md` were produced by Claude Code (an AI agent) working from the darnit docs only, in an unattended session on 16 Dec 2026, then checked by a separate review pass. See the note at the top of the friction log.

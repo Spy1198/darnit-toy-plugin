@@ -66,7 +66,7 @@ help_md = "Add tests, e.g. tests/test_basic.py."
 handler = "exec"
 command = ["git", "-C", "$PATH", "ls-files"]
 pass_exit_codes = [0]
-expr = "output.stdout.matches('(^|\\n)([^\\n]*/)?(test_[^/\\n]*|[^/\\n]*_test)\\.py(\\n|$)')"
+expr = 'output.stdout.matches("(^|\\n)([^\\n]*/)?(test_[^/\\n]*|[^/\\n]*_test)\\.py(\\n|$)")'
 expr_decides = true
 timeout = 30
 
