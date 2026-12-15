@@ -1,0 +1,23 @@
+[project]
+name = "darnit-toyhygiene"
+version = "0.1.0"
+description = "A toy 3-control standard, built to test darnit's plugin docs"
+readme = "README.md"
+requires-python = ">=3.11"
+license = "Apache-2.0"
+dependencies = [
+    "darnit-core>=0.1.0",
+]
+
+[project.entry-points."darnit.implementations"]
+toyhygiene = "darnit_toyhygiene:register"
+
+[project.entry-points."darnit.frameworks"]
+toyhygiene = "darnit_toyhygiene:get_framework_path"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/darnit_toyhygiene"]

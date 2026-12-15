@@ -1,0 +1,75 @@
+# SPDX-License-Identifier: Apache-2.0
+# Toy Python Hygiene: a 3-control standard used to exercise darnit's plugin docs.
+
+[metadata]
+name = "toyhygiene"
+display_name = "Toy Python Hygiene"
+version = "0.1.0"
+spec_version = "ToyHygiene v0.1"
+description = "Three small hygiene checks for a Python repository."
+
+[mcp]
+name = "toyhygiene"
+description = "Run the toy hygiene checks."
+
+[mcp.tools.audit_toyhygiene]
+builtin = "audit"
+description = "Run the toy hygiene audit."
+
+# TPH-01: the requirement is only that a security policy file exists,
+# so a present file may conclude PASS (existence = true).
+[controls."TPH-01"]
+name = "SecurityPolicyExists"
+description = "Repository has a SECURITY.md describing how to report vulnerabilities."
+tags = { level = 1, domain = "TPH" }
+help_md = "Add SECURITY.md at the repository root, in .github/ or in docs/."
+
+[[controls."TPH-01".passes]]
+handler = "file_exists"
+files = ["SECURITY.md", ".github/SECURITY.md", "docs/SECURITY.md"]
+existence = true
+
+[[controls."TPH-01".passes]]
+handler = "manual"
+steps = ["Check the repository for a SECURITY.md file."]
+
+# TPH-02: every requirement in requirements*.txt is pinned with ==.
+# grep exits 0 when it prints an unpinned line (FAIL) and 1 when there is none (PASS).
+# With no requirements*.txt the script exits 2, a code in neither list, so the
+# step is inconclusive and the control falls through to the manual step.
+# (A first version piped a missing file into grep and PASSed an empty repo.)
+[controls."TPH-02"]
+name = "RequirementsPinned"
+description = "Every requirement in requirements*.txt at the repository root is pinned with ==."
+tags = { level = 1, domain = "TPH" }
+help_md = "Pin each requirement to an exact version, e.g. requests==2.32.3."
+
+[[controls."TPH-02".passes]]
+handler = "exec"
+command = ["sh", "-c", "set -- \"$1\"/requirements*.txt; [ -e \"$1\" ] || exit 2; cat \"$@\" | grep -vE '^[[:space:]]*(#|-|$)' | grep -v '=='", "sh", "$PATH"]
+pass_exit_codes = [1]
+fail_exit_codes = [0]
+timeout = 30
+
+[[controls."TPH-02".passes]]
+handler = "manual"
+steps = ["Open each requirements*.txt and check that every line uses ==."]
+
+# TPH-03: the repository tracks at least one pytest-style test file.
+[controls."TPH-03"]
+name = "TestsPresent"
+description = "Repository tracks at least one test_*.py or *_test.py file."
+tags = { level = 1, domain = "TPH" }
+help_md = "Add tests, e.g. tests/test_basic.py."
+
+[[controls."TPH-03".passes]]
+handler = "exec"
+command = ["git", "-C", "$PATH", "ls-files"]
+pass_exit_codes = [0]
+expr = "output.stdout.matches('(^|\\n)([^\\n]*/)?(test_[^/\\n]*|[^/\\n]*_test)\\.py(\\n|$)')"
+expr_decides = true
+timeout = 30
+
+[[controls."TPH-03".passes]]
+handler = "manual"
+steps = ["Look for a tests/ directory or test_*.py files."]
